@@ -1,0 +1,54 @@
+version: '3.8'
+services:
+  web:
+    image: nginx:alpine
+    container_name: tde1_web
+    ports:
+      - "80:80"
+    volumes:
+      - ./html:/usr/share/nginx/html
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf
+    depends_on:
+      - api
+    networks:
+      - tde1_network
+
+  api:
+    build: ./api
+    container_name: tde1_api
+    ports:
+      - "5000:5000"
+    environment:
+      DB_HOST: db
+      DB_NAME: meubanco
+      DB_USER: user
+      DB_PASSWORD: senha
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - tde1_network
+
+  db:
+    image: postgres:15-alpine
+    container_name: tde1_db
+    environment:
+      POSTGRES_DB: meubanco
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: senha
+    volumes:
+      - dados_db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U user -d meubanco"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - tde1_network
+
+volumes:
+  dados_db:
+
+networks:
+  tde1_network:
+    driver: bridge

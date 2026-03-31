@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <title>TDE1 DevOps - Tarefas</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 700px; margin: 60px auto; background: #f5f5f5; }
+    h1 { color: #2c3e50; }
+    input { padding: 8px; width: 70%; border: 1px solid #ccc; border-radius: 4px; }
+    button { padding: 8px 16px; background: #2980b9; color: white; border: none; border-radius: 4px; cursor: pointer; }
+    ul { list-style: none; padding: 0; }
+    li { background: white; margin: 8px 0; padding: 12px 16px; border-radius: 6px; display: flex; justify-content: space-between; }
+    .del { background: #e74c3c; color: white; border: none; border-radius: 4px; padding: 4px 10px; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <h1>📋 Gerenciador de Tarefas</h1>
+  <p>TDE1 — Prática DevOps — UNIFACEMA 2026</p>
+  <div>
+    <input id="titulo" type="text" placeholder="Nova tarefa..." />
+    <button onclick="criar()">Adicionar</button>
+  </div>
+  <ul id="lista"></ul>
+  <script>
+    const API = 'http://localhost:5000';
+    async function carregar() {
+      const res = await fetch(`${API}/tarefas`);
+      const tarefas = await res.json();
+      document.getElementById('lista').innerHTML = tarefas
+        .map(t => `<li><span>${t.titulo}</span><button class="del" onclick="deletar(${t.id})">Remover</button></li>`)
+        .join('');
+    }
+    async function criar() {
+      const titulo = document.getElementById('titulo').value;
+      if (!titulo) return;
+      await fetch(`${API}/tarefas`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ titulo }) });
+      document.getElementById('titulo').value = '';
+      carregar();
+    }
+    async function deletar(id) {
+      await fetch(`${API}/tarefas/${id}`, { method: 'DELETE' });
+      carregar();
+    }
+    carregar();
+  </script>
+</body>
+</html>
